@@ -55,9 +55,23 @@ Traffic is bidirectional between the VPC and the managed services, except for Ku
 
 ## Lifecycle
 
-Creation is asynchronous: the API returns a **202 Accepted** code and the bridge object is returned with an empty `routes` array.
+Creation is asynchronous: the API returns a **202 Accepted** code and the bridge object with `state: pending-acceptance` — the bridge is being provisioned.
 
-The bridge object carries no state field: a bridge is ready to be routed when its `routes` array is populated — one entry per network of the connected resource, each with an `ipRange` (the network to reach) and a `gatewayId` (the private connection identifier). Read the bridge with the [read action](/docs/connectivity/bridges/actions/read/) until the `routes` array is populated, then create the matching routes in your route tables.
+The `state` field tells you where the bridge stands in its lifecycle:
+
+| State | Meaning |
+|---|---|
+| `pending-acceptance` | **Provisioning in progress.** The platform creates the private connections and accepts them automatically — no action is required from you. This is the normal state while the bridge converges, and its `routes` array is progressively populated. |
+| `active` | The bridge is ready: all the private connections are established and their routes verified. Program your route tables from the `routes` array. |
+| `failed` | The provisioning failed. Delete the bridge and create a new one. |
+| `rejected`, `expired` | The private connection was rejected or expired. Delete the bridge and create a new one. |
+| `deleted` | The bridge is being deleted; the read action then returns a 404. |
+
+:::warning
+Despite its name, `pending-acceptance` does not require any approval from you: the platform handles the acceptance of the private connections automatically.
+:::
+
+To know when a bridge is ready, read it with the [read action](/docs/connectivity/bridges/actions/read/) until `state` is `active`, then create the matching routes in your route tables.
 
 The bridge can be deleted at any time through the [delete action](/docs/connectivity/bridges/actions/delete/).
 

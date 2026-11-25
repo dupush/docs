@@ -4,7 +4,7 @@ description: Listez vos Bridges et lisez leurs routes pour configurer le routage
 sidebar_position: 2
 draft: false
 last_update:
-  date: 2026-11-05
+  date: 2026-11-25
 ---
 
 import Tabs from '@theme/Tabs';
@@ -16,7 +16,7 @@ Vous pouvez obtenir des informations sur un ou plusieurs bridges.
 
 Par défaut, cette action décrit tous vos bridges.
 
-La lecture est aussi le moyen de savoir quand un bridge est prêt à être routé : un bridge fraîchement créé renvoie un tableau `routes` vide, un bridge prêt renvoie une entrée par réseau de la ressource connectée.
+La lecture est aussi le moyen de savoir quand un bridge est prêt à être routé, grâce à son champ `state` : un bridge en provisionnement renvoie `state: pending-acceptance` (son tableau `routes` se remplissant progressivement), et un bridge prêt renvoie `state: active` avec une entrée par réseau de la ressource connectée. Voir le [cycle de vie des bridges](/docs/connectivity/bridges/concepts/#lifecycle).
 
 ## Permissions
 

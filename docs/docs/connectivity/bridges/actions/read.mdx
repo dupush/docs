@@ -4,7 +4,7 @@ description: List your Bridges and read their routes to configure the routing to
 sidebar_position: 2
 draft: false
 last_update:
-  date: 2026-11-05
+  date: 2026-11-25
 ---
 
 import Tabs from '@theme/Tabs';
@@ -16,7 +16,7 @@ You can get information about one or more bridges.
 
 By default, this action describes all your bridges.
 
-The read response is also the way to know when a bridge is ready to be routed: a freshly created bridge returns an empty `routes` array, and a ready bridge returns one entry per network of the connected resource.
+The read response is also the way to know when a bridge is ready to be routed, through its `state` field: a bridge being provisioned returns `state: pending-acceptance` (its `routes` array being progressively populated), and a ready bridge returns `state: active` with one entry per network of the connected resource. See the [Bridges lifecycle](/docs/connectivity/bridges/concepts/#lifecycle).
 
 ## Permissions
 
@@ -49,6 +49,7 @@ The `GET /connectivity/spaces/{spaceId}/bridges/{id}` command retrieves the deta
     "id": "0194f0c4-8452-77d1-aaaf-516a9731ce9e",
     "type": "managedservice"
   },
+  "state": "active",
   "routes": [
     {
       "gatewayId": "pcx-50619f07",

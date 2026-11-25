@@ -4,7 +4,7 @@ description: Connect two VPC (peering) or a VPC to all the managed services of a
 sidebar_position: 1
 draft: false
 last_update:
-  date: 2026-11-05
+  date: 2026-11-25
 ---
 
 import Tabs from '@theme/Tabs';
@@ -14,7 +14,7 @@ import TabItem from '@theme/TabItem';
 
 You can create a bridge between two Numspot resources: two [VPC](/docs/network/vpc/concepts/) (Virtual Private Cloud) so that they communicate with each other, or one VPC and the managed services of the space so that the [VM](/docs/compute/concept/) (Virtual Machine) of the VPC reaches all the managed services at once.
 
-Creation is asynchronous: the API returns a **202 Accepted** code and the bridge object with an empty `routes` array. The bridge is ready to be routed once its `routes` array is populated — see [Read the bridges](/docs/connectivity/bridges/actions/read/).
+Creation is asynchronous: the API returns a **202 Accepted** code and the bridge object with `state: pending-acceptance` — the bridge is being provisioned. The platform creates the private connections and accepts them automatically; the bridge is ready once `state` is `active`. See the [Bridges lifecycle](/docs/connectivity/bridges/concepts/#lifecycle) and [Read the bridges](/docs/connectivity/bridges/actions/read/).
 
 ## Permissions
 
@@ -37,7 +37,7 @@ In the route table associated with the subnets of your VPC, create one route for
 - the `gatewayId` of the entry as the target — in the `POST /compute/spaces/{spaceId}/routeTables/{id}/routes` command, this value is passed in the `vpcPeeringId` parameter.
 
 :::warning
-Wait until the bridge's `routes` array is populated before creating the routes.
+Wait until the bridge's `state` is `active` before creating the routes.
 :::
 
 ### Security group configuration associated with the VM of your VPC

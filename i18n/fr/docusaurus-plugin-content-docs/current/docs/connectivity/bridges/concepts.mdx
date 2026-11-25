@@ -5,7 +5,7 @@ description: Les Bridges connectent deux ressources Numspot par une connexion pr
 sidebar_position: 1
 draft: false
 last_update:
-  date: 2026-11-05
+  date: 2026-11-25
 ---
 
 import ActionsSummary from '@site/src/components/ActionsSummary';
@@ -55,9 +55,23 @@ Le trafic est bidirectionnel entre le VPC et les services managés, à l'excepti
 
 ## Cycle de vie
 
-La création est asynchrone : l'API retourne un code **202 Accepted** et l'objet bridge est renvoyé avec un tableau `routes` vide.
+La création est asynchrone : l'API retourne un code **202 Accepted** et l'objet bridge avec `state: pending-acceptance` — le bridge est en cours de provisionnement.
 
-L'objet bridge ne porte aucun champ d'état : un bridge est prêt à être routé lorsque son tableau `routes` est rempli — une entrée par réseau de la ressource connectée, chacune avec une `ipRange` (le réseau à joindre) et un `gatewayId` (l'identifiant de la connexion privée). Lisez le bridge avec l'[action de lecture](/docs/connectivity/bridges/actions/read/) jusqu'à ce que le tableau `routes` soit rempli, puis créez les routes correspondantes dans vos route tables.
+Le champ `state` indique où le bridge se situe dans son cycle de vie :
+
+| État | Signification |
+|---|---|
+| `pending-acceptance` | **Provisionnement en cours.** La plateforme crée les connexions privées et les accepte automatiquement — aucune action n'est requise de votre part. C'est l'état normal pendant la convergence du bridge, et son tableau `routes` se remplit progressivement. |
+| `active` | Le bridge est prêt : toutes les connexions privées sont établies et leurs routes vérifiées. Programmez vos route tables à partir du tableau `routes`. |
+| `failed` | Le provisionnement a échoué. Supprimez le bridge et créez-en un nouveau. |
+| `rejected`, `expired` | La connexion privée a été rejetée ou a expiré. Supprimez le bridge et créez-en un nouveau. |
+| `deleted` | Le bridge est en cours de suppression ; l'action de lecture retourne ensuite une 404. |
+
+:::warning
+Malgré son nom, `pending-acceptance` ne requiert aucune approbation de votre part : la plateforme gère automatiquement l'acceptation des connexions privées.
+:::
+
+Pour savoir quand un bridge est prêt, lisez-le avec l'[action de lecture](/docs/connectivity/bridges/actions/read/) jusqu'à ce que `state` soit `active`, puis créez les routes correspondantes dans vos route tables.
 
 Le bridge peut être supprimé à tout moment via l'[action de suppression](/docs/connectivity/bridges/actions/delete/).
 

@@ -2,6 +2,16 @@
   "entries": [
     {
       "service": "Connectivité",
+      "status": "added",
+      "date": "2026-11-25",
+      "title": "Les bridges exposent désormais leur cycle de vie",
+      "description": "L'objet bridge retourné par les actions de création, de lecture et de liste porte un nouveau champ `state` : `pending-acceptance` pendant que la plateforme provisionne les connexions privées et les accepte automatiquement (aucune action requise de votre part), `active` lorsque les connexions sont établies et leurs routes vérifiées — le signal que le bridge est prêt à être routé —, `failed`/`rejected`/`expired` en cas d'échec du provisionnement, et `deleted` pendant la suppression.",
+      "components": [
+        "api"
+      ]
+    },
+    {
+      "service": "Connectivité",
       "status": "deprecated",
       "date": "2026-11-05",
       "title": "Bridges documentés — Compute Bridges et Hybrid Bridges dépréciés",
