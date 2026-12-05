@@ -1,0 +1,74 @@
+---
+title: Access control lists - Concepts
+sidebar_label: About access control lists
+sidebar_position: 2
+draft: false
+last_update:
+  date: 2026-12-05
+---
+import ActionsSummary from '@site/src/components/ActionsSummary';
+
+# About access control lists
+
+<ActionsSummary />
+
+An access control list (ACL) filters the traffic of a [subnet](/docs/mycelium/subnets/concepts/) of a [VPC](/docs/mycelium/vpc/concepts/) (Virtual Private Cloud): it is a container of ordered firewall rules which are enforced on the subnet. Access control lists are the traffic-control primitive of the Mycelium network layer: all the traffic filtering is done with access control lists, and each ACL attaches to exactly one subnet.
+
+Each access control list is identified by a unique `id` and carries the following information:
+
+- `subnetId`: the identifier of the subnet the ACL is attached to;
+- `name`: the name of the ACL, unique within the subnet;
+- `description`: a human-readable description of the ACL;
+- `rules`: the ordered list of firewall rules of the ACL;
+- `status`: the current provisioning state of the ACL;
+- `labels`: custom key-value labels attached to the ACL;
+- `createdAt` and `updatedAt`: the creation and last-update timestamps of the ACL.
+
+## Rules
+
+A rule matches the packets that cross the subnet and decides how they are handled. A rule is made of four required elements:
+
+- `direction`: `INGRESS` for the traffic entering the subnet, `EGRESS` for the traffic leaving the subnet;
+- `priority`: a number between 0 and 32767 which orders the rules: the higher value wins, and when two rules have the same priority, the first rule in the array wins;
+- `protocol`: `TCP`, `UDP`, `ICMP`, `ICMPV6` or `ALL`. `ALL` matches any protocol. ICMP and ICMPV6 match all the types and codes: there is no granular type or code filtering;
+- `action`: what happens to a matching packet (see the actions below).
+
+A rule can additionally carry optional matching and metadata elements:
+
+- `sourceCidr`: the source IP address range to match, in CIDR (Classless Inter-Domain Routing) notation;
+- `destinationCidr`: the destination IP address range to match;
+- `sourcePortRange` and `destinationPortRange`: the port range to match, each made of a `from` port and an optional `to` port. When `to` is omitted, the range reduces to the single `from` port;
+- `log`: whether to log the matched packets, `false` by default;
+- `severity`: the severity level of the logs (`ALERT`, `WARNING`, `NOTICE`, `INFO` or `DEBUG`), only meaningful when `log` is `true`;
+- `description`: a human-readable description of the rule.
+
+## Priority ordering
+
+The rule with the highest priority among the rules that match a packet decides how the packet is handled. When two rules with the same priority match the same packet, the first rule in the `rules` array wins. Give the most specific rules the highest priorities so that they take precedence over the broader ones.
+
+## Actions
+
+| Action | Description |
+| --- | --- |
+| `ALLOW` | Stateless permit: the packet is allowed in a single direction only |
+| `ALLOW_RELATED` | Stateful permit: the return traffic is automatically allowed |
+| `DROP` | The packet is silently discarded |
+| `REJECT` | The packet is discarded and an ICMP unreachable message is sent back |
+
+## Rules are replaced atomically
+
+The rules of an access control list are set at the creation and replaced through the update request: the API does not offer separate endpoints to add or remove individual rules. When the update request provides `rules`, the entire rule set is replaced atomically: the rules absent from the request are removed and the rules of the request take their place as a whole. An update must therefore always send the complete desired rule set.
+
+## Status values
+
+An access control list is always in one of the following states:
+
+| Status | Description |
+| --- | --- |
+| `PENDING` | The creation has been accepted; provisioning has not started yet |
+| `ACTIVE` | The ACL is operational and its rules are enforced |
+| `FAILED` | The provisioning or the reconciliation failed |
+
+## Filtering is not routing
+
+An access control list filters the traffic of its subnet: it does not direct it. The direction of the traffic between the subnets is handled by the [route tables](/docs/mycelium/route-tables/concepts/), which map destination IP address ranges to next hops.

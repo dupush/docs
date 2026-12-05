@@ -1,0 +1,169 @@
+---
+title: Create an access control list
+sidebar_position: 2
+draft: false
+last_update:
+  date: 2026-12-05
+---
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Create an access control list
+
+You can create an [access control list](/docs/mycelium/access-control-lists/concepts/) (ACL) to filter the traffic of a [subnet](/docs/mycelium/subnets/concepts/) of a [VPC](/docs/mycelium/vpc/concepts/) (Virtual Private Cloud). The access control list is created attached to one subnet, with its initial set of ordered rules.
+
+<Tabs>
+    <TabItem value="API" label="API" default>
+
+## API {#tabhead-api}
+
+The `POST /network/spaces/{spaceId}/accessControlLists` request lets you create an access control list attached to the subnet designated by the `subnetId` request parameter, in the space whose ID is given as the `spaceId` path parameter.
+
+The creation is asynchronous: the request returns `202` with the access control list in the `PENDING` state and a `statusUrl` to poll. Poll the access control list until its status becomes `ACTIVE` or `FAILED`.
+
+### Parameters to fill in
+
+| Parameter | Example value | Description |
+| --- | --- | --- |
+| `subnetId` | 0195c8d2-4e6f-71a3-8b9c-0d1e2f3a4b5c | Identifier of the subnet the access control list is attached to. An access control list attaches to exactly one subnet |
+| `name` | acl-web-ingress | Name of the access control list. Unique within the subnet; lowercase letters, digits and hyphens; must start and end with a letter or digit; 63 characters maximum |
+| `rules` | 443 → ALLOW_RELATED | Required. Initial set of ordered firewall rules of the access control list |
+| `description` | Ingress rules for web tier | Optional. Human-readable description of the access control list; 255 characters maximum |
+| `labels` | tier=web | Optional. Custom key-value labels attached to the access control list |
+
+### Example request
+
+```json
+{
+  "subnetId": "0195c8d2-4e6f-71a3-8b9c-0d1e2f3a4b5c",
+  "name": "acl-web-ingress",
+  "description": "Ingress rules for web tier",
+  "rules": [
+    {
+      "direction": "INGRESS",
+      "priority": 1000,
+      "protocol": "TCP",
+      "sourceCidr": "10.0.0.0/8",
+      "destinationPortRange": {
+        "from": 443
+      },
+      "action": "ALLOW_RELATED",
+      "description": "Allow HTTPS from VPC"
+    },
+    {
+      "direction": "INGRESS",
+      "priority": 900,
+      "protocol": "TCP",
+      "sourceCidr": "10.0.0.0/8",
+      "destinationPortRange": {
+        "from": 80
+      },
+      "action": "ALLOW",
+      "description": "Allow HTTP from VPC"
+    },
+    {
+      "direction": "EGRESS",
+      "priority": 5000,
+      "protocol": "ALL",
+      "destinationCidr": "172.16.0.0/12",
+      "action": "DROP",
+      "log": true,
+      "severity": "WARNING",
+      "description": "Block egress to the shared address space"
+    }
+  ],
+  "labels": {
+    "tier": "web"
+  }
+}
+```
+
+### Example response
+
+```json
+{
+  "id": "019b5a6c-7d8e-7f9a-8b0c-1d2e3f4a5b6c",
+  "subnetId": "0195c8d2-4e6f-71a3-8b9c-0d1e2f3a4b5c",
+  "name": "acl-web-ingress",
+  "description": "Ingress rules for web tier",
+  "rules": [
+    {
+      "id": "019b5a6d-8e9f-7a0b-9c1d-2e3f4a5b6c7d",
+      "direction": "INGRESS",
+      "priority": 1000,
+      "protocol": "TCP",
+      "sourceCidr": "10.0.0.0/8",
+      "destinationPortRange": {
+        "from": 443
+      },
+      "action": "ALLOW_RELATED",
+      "description": "Allow HTTPS from VPC",
+      "createdAt": "2026-12-05T13:00:00Z"
+    },
+    {
+      "id": "019b5a6e-9f0a-7b1c-8d2e-3f4a5b6c7d8e",
+      "direction": "INGRESS",
+      "priority": 900,
+      "protocol": "TCP",
+      "sourceCidr": "10.0.0.0/8",
+      "destinationPortRange": {
+        "from": 80
+      },
+      "action": "ALLOW",
+      "description": "Allow HTTP from VPC",
+      "createdAt": "2026-12-05T13:00:00Z"
+    },
+    {
+      "id": "019b5a6f-0a1b-7c2d-9e3f-4a5b6c7d8e9f",
+      "direction": "EGRESS",
+      "priority": 5000,
+      "protocol": "ALL",
+      "destinationCidr": "172.16.0.0/12",
+      "action": "DROP",
+      "log": true,
+      "severity": "WARNING",
+      "description": "Block egress to the shared address space",
+      "createdAt": "2026-12-05T13:00:00Z"
+    }
+  ],
+  "status": "PENDING",
+  "labels": {
+    "tier": "web"
+  },
+  "createdAt": "2026-12-05T13:00:00Z",
+  "updatedAt": "2026-12-05T13:00:00Z",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/accessControlLists/019b5a6c-7d8e-7f9a-8b0c-1d2e3f4a5b6c"
+}
+```
+
+Each rule of the response carries an auto-generated `id` and a `createdAt` timestamp.
+
+### Rule fields
+
+A rule is made of four required elements and several optional ones:
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `direction` | Yes | `INGRESS` for the traffic entering the subnet, `EGRESS` for the traffic leaving the subnet |
+| `priority` | Yes | Ordering of the rules, from 0 to 32767: the higher value wins; when two rules have the same priority, the first rule in the array wins |
+| `protocol` | Yes | `TCP`, `UDP`, `ICMP`, `ICMPV6` or `ALL`. ICMP and ICMPV6 match all the types and codes; `ALL` matches any protocol |
+| `action` | Yes | `ALLOW`, `ALLOW_RELATED`, `DROP` or `REJECT` (see below) |
+| `sourceCidr` | No | Source IP address range to match, in CIDR notation |
+| `destinationCidr` | No | Destination IP address range to match, in CIDR notation |
+| `sourcePortRange` | No | Source port range to match: a `from` port and an optional `to` port. When `to` is omitted, the range reduces to the single `from` port |
+| `destinationPortRange` | No | Destination port range to match, same shape as `sourcePortRange` |
+| `log` | No | Whether to log the matched packets, `false` by default |
+| `severity` | No | Severity level of the logs: `ALERT`, `WARNING`, `NOTICE`, `INFO` or `DEBUG`. Only meaningful when `log` is `true` |
+| `description` | No | Human-readable description of the rule; 255 characters maximum |
+
+### Rule actions
+
+| Action | Description |
+| --- | --- |
+| `ALLOW` | Stateless permit: the packet is allowed in a single direction only |
+| `ALLOW_RELATED` | Stateful permit: the return traffic is automatically allowed |
+| `DROP` | The packet is silently discarded |
+| `REJECT` | The packet is discarded and an ICMP unreachable message is sent back |
+
+    </TabItem>
+</Tabs>
