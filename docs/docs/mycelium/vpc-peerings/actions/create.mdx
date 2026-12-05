@@ -21,7 +21,7 @@ The `POST /network/spaces/{spaceId}/vpcPeerings` request lets you create a peeri
 
 The creation is asynchronous: the request returns `202` with the VPC peering in the `PENDING` state and a `statusUrl` to poll. Poll the VPC peering until its status becomes `ACTIVE` or `FAILED`.
 
-The peering is bidirectional: it establishes L3 connectivity between both VPC. However, no routes are added automatically: you must create explicit routes in the [route tables](/docs/glossary/#route-table) of both VPC to direct traffic through the peering.
+The peering is bidirectional: it establishes L3 connectivity between both VPC. However, no routes are added automatically: you must create explicit routes in the [route tables](/docs/mycelium/route-tables/concepts/) of both VPC to direct traffic through the peering.
 
 The peering ID is deterministic: the two VPC names are sorted alphabetically and joined with `--` (for example `cdc-another--cdc-mistral`).
 

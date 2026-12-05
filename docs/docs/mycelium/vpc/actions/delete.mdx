@@ -12,7 +12,7 @@ import TabItem from '@theme/TabItem';
 
 You can delete a VPC (Virtual Private Cloud) from a space when you no longer need it.
 
-The deletion is refused while the VPC still has attached sub-resources: delete them first, then delete the VPC.
+The deletion is refused while the VPC still has attached sub-resources: the [subnets](/docs/mycelium/subnets/concepts/), [NAT gateways](/docs/mycelium/nat-gateways/concepts/), [VPC peerings](/docs/mycelium/vpc-peerings/concepts/), [route tables](/docs/mycelium/route-tables/concepts/) and [access control lists](/docs/mycelium/access-control-lists/concepts/) attached to it. Delete them first, then delete the VPC.
 
 :::warning
 Deleting a VPC is irreversible.

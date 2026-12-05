@@ -48,7 +48,7 @@ A NAT gateway is always in one of the following states:
 
 ## Routing prerequisite
 
-Creating a NAT gateway does not automatically add a default route to the route tables of the VPC. For the private subnets to send their outbound traffic to the NAT gateway, you must create an explicit route in the desired [route table](/docs/glossary/#route-table), with `0.0.0.0/0` as the destination and the NAT gateway as the target: `0.0.0.0/0 → natGateway:{natGatewayId}`.
+Creating a NAT gateway does not automatically add a default route to the route tables of the VPC. For the private subnets to send their outbound traffic to the NAT gateway, you must create an explicit route in the desired [route table](/docs/mycelium/route-tables/concepts/), with `0.0.0.0/0` as the destination and the NAT gateway as the target: `0.0.0.0/0 → natGateway:{natGatewayId}`.
 
 ## A NAT gateway cannot be modified
 
