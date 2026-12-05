@@ -37,6 +37,7 @@ const SERVICE_TRANSLATIONS = {
   Inventaire: 'Inventory',
   Kubernetes: 'Kubernetes',
   'Object Storage': 'Object Storage',
+  Mycelium: 'Mycelium',
   'Plateforme IA Mistral': 'Mistral AI Platform',
   PostgreSQL: 'PostgreSQL',
   Réseau: 'Network',

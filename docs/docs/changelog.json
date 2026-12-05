@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "service": "Mycelium",
+      "status": "added",
+      "date": "2026-12-05",
+      "title": "Mycelium: documentation of the new network generation",
+      "description": "A new Mycelium section documents the network resources of the new generation of spaces: VPCs, subnets, NAT gateways, VPC peerings, route tables and access control lists, with a quickstart guide. This network layer is fully incompatible with that of spaces v1; the existing Networking section is now marked as applying to spaces v1.",
+      "components": [
+        "docs"
+      ]
+    },
+    {
       "service": "IAM",
       "status": "added",
       "date": "2026-11-23",
