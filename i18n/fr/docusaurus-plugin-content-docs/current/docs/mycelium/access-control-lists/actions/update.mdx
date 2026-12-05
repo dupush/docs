@@ -1,0 +1,115 @@
+---
+title: Modifier une access control list
+sidebar_position: 4
+draft: false
+last_update:
+  date: 2026-12-05
+---
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Modifier une access control list
+
+Vous pouvez modifier le nom, la description, les labels et les règles d'une [access control list](/fr/docs/mycelium/access-control-lists/concepts/) (ACL, liste de contrôle d'accès).
+
+:::warning
+Le tableau `rules` est remplacé intégralement par les valeurs envoyées dans la requête : les règles absentes de la requête sont retirées, et les règles de la requête prennent leur place dans leur intégralité. Les règles individuelles ne sont ni ajoutées ni retirées : envoyez toujours le jeu de règles souhaité complet.
+:::
+
+<Tabs>
+    <TabItem value="API" label="API" default>
+
+## API {#tabhead-api}
+
+La requête `PATCH /network/spaces/{spaceId}/accessControlLists/{accessControlListId}` permet de modifier l'access control list dont l'identifiant est donné en paramètre de chemin `accessControlListId`.
+
+La modification est asynchrone : la requête renvoie `202` avec l'état actuel de l'access control list et une `statusUrl` à interroger jusqu'à ce que les changements soient appliqués.
+
+La modification est partielle : seuls les champs envoyés dans la requête sont modifiés. Quatre champs peuvent être modifiés :
+
+- `name` : le nom de l'access control list, unique au sein du subnet ;
+- `description` : la description lisible de l'access control list ;
+- `rules` : remplace l'ensemble des règles atomiquement (voir l'avertissement ci-dessus) ;
+- `labels` : les labels personnalisés de type clé-valeur attachés à l'access control list.
+
+L'access control list reste attachée au [subnet](/fr/docs/mycelium/subnets/concepts/) avec lequel elle a été créée : la requête de modification n'accepte pas de `subnetId`.
+
+### Exemple de requête
+
+```json
+{
+  "rules": [
+    {
+      "direction": "INGRESS",
+      "priority": 1000,
+      "protocol": "TCP",
+      "sourceCidr": "10.0.0.0/8",
+      "destinationPortRange": {
+        "from": 443
+      },
+      "action": "ALLOW_RELATED",
+      "description": "Allow HTTPS from VPC"
+    },
+    {
+      "direction": "EGRESS",
+      "priority": 5000,
+      "protocol": "ALL",
+      "destinationCidr": "172.16.0.0/12",
+      "action": "DROP",
+      "log": true,
+      "severity": "WARNING",
+      "description": "Block egress to the shared address space"
+    }
+  ]
+}
+```
+
+Dans cet exemple, la règle `Allow HTTP from VPC` créée avec l'access control list est retirée : la requête envoie le jeu de règles souhaité complet, et le jeu de règles précédent est remplacé par celui-ci.
+
+### Exemple de réponse
+
+```json
+{
+  "id": "019b5a6c-7d8e-7f9a-8b0c-1d2e3f4a5b6c",
+  "subnetId": "0195c8d2-4e6f-71a3-8b9c-0d1e2f3a4b5c",
+  "name": "acl-web-ingress",
+  "description": "Ingress rules for web tier",
+  "rules": [
+    {
+      "id": "019b5a70-1b2c-7d3e-8f4a-5b6c7d8e9f0a",
+      "direction": "INGRESS",
+      "priority": 1000,
+      "protocol": "TCP",
+      "sourceCidr": "10.0.0.0/8",
+      "destinationPortRange": {
+        "from": 443
+      },
+      "action": "ALLOW_RELATED",
+      "description": "Allow HTTPS from VPC",
+      "createdAt": "2026-12-05T13:20:00Z"
+    },
+    {
+      "id": "019b5a71-2c3d-7e4f-9a5b-6c7d8e9f0a1b",
+      "direction": "EGRESS",
+      "priority": 5000,
+      "protocol": "ALL",
+      "destinationCidr": "172.16.0.0/12",
+      "action": "DROP",
+      "log": true,
+      "severity": "WARNING",
+      "description": "Block egress to the shared address space",
+      "createdAt": "2026-12-05T13:20:00Z"
+    }
+  ],
+  "status": "ACTIVE",
+  "labels": {
+    "tier": "web"
+  },
+  "createdAt": "2026-12-05T13:00:00Z",
+  "updatedAt": "2026-12-05T13:20:00Z",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/accessControlLists/019b5a6c-7d8e-7f9a-8b0c-1d2e3f4a5b6c"
+}
+```
+
+    </TabItem>
+</Tabs>

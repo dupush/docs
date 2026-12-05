@@ -1,0 +1,89 @@
+---
+title: Consulter une route table
+sidebar_position: 3
+draft: false
+last_update:
+  date: 2026-12-05
+---
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Consulter une route table
+
+Vous pouvez obtenir des informations sur une ou plusieurs [route tables](/fr/docs/mycelium/route-tables/concepts/) (tables de routage) d'un space, comme le [VPC](/fr/docs/mycelium/vpc/concepts/) (Virtual Private Cloud) auquel elles appartiennent, les [subnets](/fr/docs/mycelium/subnets/concepts/) qui leur sont associés, leurs routes ou leur état.
+
+<Tabs>
+    <TabItem value="API" label="API" default>
+
+## API {#tabhead-api}
+
+### Lister les route tables d'un space
+
+La requête `GET /network/spaces/{spaceId}/routeTables` permet de lister toutes les route tables du space dont l'identifiant est donné en paramètre de chemin `spaceId`. Optionnellement, listez uniquement les route tables d'un VPC donné en passant son identifiant dans le paramètre de requête `vpcId`.
+
+**Exemple de réponse**
+
+```json
+{
+  "items": [
+    {
+      "id": "019b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+      "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+      "name": "rt-egress",
+      "isDefault": false,
+      "subnetIds": [
+        "cdc-mistral-pod",
+        "cdc-mistral-vm"
+      ],
+      "routes": [
+        {
+          "id": "019b3c4e-6f7a-8b9c-0d1e-2f3a4b5c6d7e",
+          "destination": "10.1.0.0/16",
+          "nextHop": "10.0.0.1"
+        }
+      ],
+      "status": "ACTIVE",
+      "labels": {
+        "role": "egress"
+      },
+      "createdAt": "2026-12-05T13:00:00Z",
+      "updatedAt": "2026-12-05T13:05:00Z"
+    }
+  ]
+}
+```
+
+### Consulter une seule route table
+
+La requête `GET /network/spaces/{spaceId}/routeTables/{routeTableId}` permet de récupérer les informations de la route table dont l'identifiant est donné en paramètre de chemin `routeTableId`.
+
+**Exemple de réponse**
+
+```json
+{
+  "id": "019b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "name": "rt-egress",
+  "isDefault": false,
+  "subnetIds": [
+    "cdc-mistral-pod",
+    "cdc-mistral-vm"
+  ],
+  "routes": [
+    {
+      "id": "019b3c4e-6f7a-8b9c-0d1e-2f3a4b5c6d7e",
+      "destination": "10.1.0.0/16",
+      "nextHop": "10.0.0.1"
+    }
+  ],
+  "status": "ACTIVE",
+  "labels": {
+    "role": "egress"
+  },
+  "createdAt": "2026-12-05T13:00:00Z",
+  "updatedAt": "2026-12-05T13:05:00Z"
+}
+```
+
+    </TabItem>
+</Tabs>
