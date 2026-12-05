@@ -23,7 +23,7 @@ La création est asynchrone : la requête renvoie `202` avec le VPC peering à l
 
 Le peering est bidirectionnel : il établit une connectivité L3 entre les deux VPC. Cependant, aucune route n'est ajoutée automatiquement : vous devez créer des routes explicites dans les [route tables](/fr/docs/mycelium/route-tables/concepts/) des deux VPC pour diriger le trafic via le peering.
 
-L'identifiant du peering est déterministe : les noms des deux VPC sont triés par ordre alphabétique et joints par `--` (par exemple `cdc-another--cdc-mistral`).
+L'identifiant du peering est déterministe : les noms des deux VPC sont triés par ordre alphabétique et joints par `--` (par exemple `cdc-another--cdc-mistral`) ; l'`id` renvoyé dans les réponses de l'API reste un UUID.
 
 ### Paramètres à renseigner
 
