@@ -1,0 +1,103 @@
+---
+title: Quickstart
+sidebar_position: 1
+draft: false
+last_update:
+  date: 2026-12-07
+---
+
+# Quickstart
+
+This quickstart creates your first network with Network (Spaces v2) in three requests: a VPC (Virtual Private Cloud), a subnet inside it, and a NAT gateway for outbound Internet access. You need a space of the new generation and its ID (`spaceId`).
+
+The three requests are asynchronous: each returns `202` with the resource in the `PENDING` state and a `statusUrl` to poll until the status becomes `READY` (or `FAILED`).
+
+## 1. Create a VPC
+
+Create a [VPC](/docs/network-v2/vpc/concepts/) with the `POST /network/spaces/{spaceId}/vpcs` request. A default [route table](/docs/network-v2/route-tables/concepts/) is automatically created with the VPC.
+
+**Example request**
+
+```json
+{
+  "name": "cdc-mistral",
+  "cidr": "172.16.0.0/12"
+}
+```
+
+**Example response**
+
+```json
+{
+  "id": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "name": "cdc-mistral",
+  "cidr": "172.16.0.0/12",
+  "status": "PENDING",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/vpcs/01957f50-2730-71f5-9ea9-d8fc3575443a"
+}
+```
+
+## 2. Create a subnet
+
+Create a [subnet](/docs/network-v2/subnets/concepts/) inside the VPC with the `POST /network/spaces/{spaceId}/subnets` request: the subnet draws its address range from the address range of the VPC.
+
+**Example request**
+
+```json
+{
+  "name": "cdc-mistral-pod",
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "cidr": "172.16.0.0/16"
+}
+```
+
+**Example response**
+
+```json
+{
+  "id": "0198f6d2-4a7b-7c1e-9a2b-3c4d5e6f7a8b",
+  "name": "cdc-mistral-pod",
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "cidr": "172.16.0.0/16",
+  "status": "PENDING",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/subnets/0198f6d2-4a7b-7c1e-9a2b-3c4d5e6f7a8b"
+}
+```
+
+## 3. Create a NAT gateway
+
+Create a [NAT gateway](/docs/network-v2/nat-gateways/concepts/) for the VPC with the `POST /network/spaces/{spaceId}/natGateways` request: the private resources of the VPC get outbound Internet access. Only one NAT gateway per VPC is allowed.
+
+**Example request**
+
+```json
+{
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a"
+}
+```
+
+**Example response**
+
+```json
+{
+  "id": "0199a8b4-6c3d-7e5f-9a2b-4c5d6e7f8a9b",
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "highAvailability": false,
+  "status": "PENDING",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/natGateways/0199a8b4-6c3d-7e5f-9a2b-4c5d6e7f8a9b"
+}
+```
+
+## What you have
+
+You have created a first network:
+
+- the VPC `cdc-mistral` (172.16.0.0/12), with its default route table;
+- the subnet `cdc-mistral-pod` (172.16.0.0/16);
+- the NAT gateway attached to the VPC, for outbound Internet access.
+
+To go further, see the concepts page of each resource:
+
+- [About VPC](/docs/network-v2/vpc/concepts/)
+- [About subnets](/docs/network-v2/subnets/concepts/)
+- [About NAT gateways](/docs/network-v2/nat-gateways/concepts/)

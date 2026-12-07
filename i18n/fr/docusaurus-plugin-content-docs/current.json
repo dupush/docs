@@ -23,6 +23,10 @@
     "message": "Réseau (Spaces v1)",
     "description": "The label for category 'Réseau (Spaces v1)' in sidebar 'docsSidebar'"
   },
+  "sidebar.docsSidebar.category.Network (Spaces v2)": {
+    "message": "Réseau (Spaces v2)",
+    "description": "The label for category 'Network (Spaces v2)' in sidebar 'docsSidebar'"
+  },
   "sidebar.docsSidebar.category.Create and manage routes in a route table": {
     "message": "Créer et gérer les routes dans une route table",
     "description": "The label for category 'Créer et gérer les routes dans une route table' in sidebar 'docsSidebar'"

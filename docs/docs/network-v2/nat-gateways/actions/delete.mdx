@@ -1,0 +1,45 @@
+---
+title: Delete a NAT gateway
+sidebar_position: 4
+draft: false
+last_update:
+  date: 2026-12-07
+---
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Delete a NAT gateway
+
+You can delete a [NAT gateway](/docs/network-v2/nat-gateways/concepts/) from a space when you no longer need it.
+
+:::warning
+Deleting a NAT gateway is irreversible.
+:::
+
+<Tabs>
+    <TabItem value="API" label="API" default>
+
+## API {#tabhead-api}
+
+The `DELETE /network/spaces/{spaceId}/natGateways/{natGatewayId}` request lets you delete the NAT gateway whose ID is given as the `natGatewayId` path parameter.
+
+The deletion is asynchronous: the request returns `202` with the current state of the NAT gateway and a `statusUrl` to poll. The status values of a NAT gateway do not include a deleting state, so the response still shows the NAT gateway as it was at the time of the request. Poll the `GET /network/spaces/{spaceId}/natGateways/{natGatewayId}` request until it returns `404` to confirm that the deletion is complete.
+
+The routes that reference the NAT gateway will transition to the `BLACKHOLE` status.
+
+### Example response
+
+```json
+{
+  "id": "0199a8b4-6c3d-7e5f-9a2b-4c5d6e7f8a9b",
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "highAvailability": true,
+  "status": "READY",
+  "createdAt": "2026-12-05T11:00:00Z",
+  "updatedAt": "2026-12-05T11:05:30Z",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/natGateways/0199a8b4-6c3d-7e5f-9a2b-4c5d6e7f8a9b"
+}
+```
+
+    </TabItem>
+</Tabs>

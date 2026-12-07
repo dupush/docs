@@ -1,0 +1,103 @@
+---
+title: Quickstart
+sidebar_position: 1
+draft: false
+last_update:
+  date: 2026-12-07
+---
+
+# Quickstart
+
+Ce quickstart crée votre premier réseau avec Network (Spaces v2) en trois requêtes : un VPC (Virtual Private Cloud), un subnet (sous-réseau) au sein de celui-ci et une NAT gateway (passerelle nat) pour l'accès Internet sortant. Vous avez besoin d'un space de la nouvelle génération et de son identifiant (`spaceId`).
+
+Les trois requêtes sont asynchrones : chacune renvoie `202` avec la ressource à l'état `PENDING` et une `statusUrl` à interroger jusqu'à ce que l'état devienne `READY` (ou `FAILED`).
+
+## 1. Créer un VPC
+
+Créez un [VPC](/fr/docs/network-v2/vpc/concepts/) avec la requête `POST /network/spaces/{spaceId}/vpcs`. Une [route table](/fr/docs/network-v2/route-tables/concepts/) par défaut est créée automatiquement avec le VPC.
+
+**Exemple de requête**
+
+```json
+{
+  "name": "cdc-mistral",
+  "cidr": "172.16.0.0/12"
+}
+```
+
+**Exemple de réponse**
+
+```json
+{
+  "id": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "name": "cdc-mistral",
+  "cidr": "172.16.0.0/12",
+  "status": "PENDING",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/vpcs/01957f50-2730-71f5-9ea9-d8fc3575443a"
+}
+```
+
+## 2. Créer un subnet
+
+Créez un [subnet](/fr/docs/network-v2/subnets/concepts/) au sein du VPC avec la requête `POST /network/spaces/{spaceId}/subnets` : le subnet puise sa plage d'adresses dans la plage d'adresses du VPC.
+
+**Exemple de requête**
+
+```json
+{
+  "name": "cdc-mistral-pod",
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "cidr": "172.16.0.0/16"
+}
+```
+
+**Exemple de réponse**
+
+```json
+{
+  "id": "0198f6d2-4a7b-7c1e-9a2b-3c4d5e6f7a8b",
+  "name": "cdc-mistral-pod",
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "cidr": "172.16.0.0/16",
+  "status": "PENDING",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/subnets/0198f6d2-4a7b-7c1e-9a2b-3c4d5e6f7a8b"
+}
+```
+
+## 3. Créer une NAT gateway
+
+Créez une [NAT gateway](/fr/docs/network-v2/nat-gateways/concepts/) pour le VPC avec la requête `POST /network/spaces/{spaceId}/natGateways` : les ressources privées du VPC obtiennent un accès Internet sortant. Une seule NAT gateway par VPC est autorisée.
+
+**Exemple de requête**
+
+```json
+{
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a"
+}
+```
+
+**Exemple de réponse**
+
+```json
+{
+  "id": "0199a8b4-6c3d-7e5f-9a2b-4c5d6e7f8a9b",
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "highAvailability": false,
+  "status": "PENDING",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/natGateways/0199a8b4-6c3d-7e5f-9a2b-4c5d6e7f8a9b"
+}
+```
+
+## Ce que vous avez créé
+
+Vous avez créé un premier réseau :
+
+- le VPC `cdc-mistral` (172.16.0.0/12), avec sa route table par défaut ;
+- le subnet `cdc-mistral-pod` (172.16.0.0/16) ;
+- la NAT gateway attachée au VPC, pour l'accès Internet sortant.
+
+Pour aller plus loin, consultez la page de concepts de chaque ressource :
+
+- [À propos des VPC](/fr/docs/network-v2/vpc/concepts/)
+- [À propos des subnets](/fr/docs/network-v2/subnets/concepts/)
+- [À propos des NAT gateways](/fr/docs/network-v2/nat-gateways/concepts/)

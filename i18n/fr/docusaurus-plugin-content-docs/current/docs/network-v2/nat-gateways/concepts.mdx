@@ -1,0 +1,59 @@
+---
+title: NAT gateways - Concepts
+sidebar_label: À propos des NAT gateways
+sidebar_position: 2
+draft: false
+last_update:
+  date: 2026-12-07
+---
+import ActionsSummary from '@site/src/components/ActionsSummary';
+
+# À propos des NAT gateways
+
+<ActionsSummary />
+
+Une NAT gateway (passerelle nat, Network Address Translation) fournit un accès Internet sortant aux ressources privées d'un [VPC](/fr/docs/network-v2/vpc/concepts/) (Virtual Private Cloud) : les ressources déployées dans les subnets privés du VPC envoient leur trafic vers la NAT gateway, qui le transmet à Internet.
+
+Une NAT gateway est toujours attachée à exactement un VPC, désigné par le paramètre `vpcId` lors de la création.
+
+Chaque NAT gateway est identifiée par un `id` unique et porte les informations suivantes :
+
+- `vpcId` : l'identifiant du VPC auquel la NAT gateway est attachée ;
+- `highAvailability` : indique si le mode haute disponibilité est actif ;
+- `status` : l'état de provisionnement actuel de la NAT gateway ;
+- `createdAt` et `updatedAt` : les horodatages de création et de dernière mise à jour de la NAT gateway.
+
+## Une seule NAT gateway par VPC
+
+Un VPC ne peut héberger qu'une seule NAT gateway : l'association entre une NAT gateway et son VPC est une contrainte strictement un-à-un. La requête de création renvoie `409` si une NAT gateway existe déjà pour le `vpcId` donné.
+
+## Haute disponibilité
+
+Le flag `highAvailability` contrôle la topologie de déploiement de la NAT gateway :
+
+- lorsqu'il vaut `true`, deux réplicas sont déployés à travers les zones de disponibilité, avec des routes ECMP activant BFD pour un basculement en moins d'une seconde ;
+- lorsqu'il vaut `false` (défaut), un seul réplica est déployé avec un ECMP de base.
+
+Le nombre de réplicas, les paramètres BFD et les règles d'anti-affinité sont gérés en interne et ne sont pas exposés dans l'API.
+
+## Valeurs d'état
+
+Une NAT gateway est toujours dans l'un des états suivants :
+
+| État | Description |
+| --- | --- |
+| `PENDING` | La NAT gateway est en cours de provisionnement |
+| `READY` | La NAT gateway est opérationnelle et fournit la sortie vers Internet |
+| `FAILED` | Le provisionnement a échoué |
+
+## Prérequis de routage
+
+La création d'une NAT gateway n'ajoute pas automatiquement de route par défaut aux route tables du VPC. Pour que les subnets privés envoient leur trafic sortant vers la NAT gateway, vous devez créer une route explicite dans la [route table](/fr/docs/network-v2/route-tables/concepts/) souhaitée, avec `0.0.0.0/0` comme destination et la NAT gateway comme cible : `0.0.0.0/0 → natGateway:{natGatewayId}`.
+
+## Une NAT gateway n'est pas modifiable
+
+Une NAT gateway est créée et supprimée : l'API ne propose aucun endpoint de modification pour les NAT gateways, et rien ne peut être changé après la création.
+
+:::warning
+Si une NAT gateway ne correspond pas à vos besoins, supprimez-la et créez-en une nouvelle avec les bons paramètres.
+:::

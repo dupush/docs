@@ -1,11 +1,11 @@
 {
   "entries": [
     {
-      "service": "Mycelium",
+      "service": "Réseau (Spaces v2)",
       "status": "added",
       "date": "2026-12-05",
-      "title": "Mycélium : documentation de la nouvelle génération réseau",
-      "description": "Une nouvelle section Mycelium documente les ressources réseau de la nouvelle génération de spaces : VPC, subnets, NAT gateways, VPC peerings, route tables et access control lists, avec un guide de démarrage rapide. Cette couche réseau est totalement incompatible avec celle des spaces v1 ; la section Networking existante est désormais marquée comme s'appliquant aux spaces v1.",
+      "title": "Réseau (Spaces v2) : documentation de la nouvelle génération réseau",
+      "description": "Une nouvelle section Réseau (Spaces v2) documente les ressources réseau de la nouvelle génération de spaces : VPC, subnets, NAT gateways, VPC peerings et route tables, avec un guide de démarrage rapide. Cette couche réseau est totalement incompatible avec celle des spaces v1 ; la section Networking existante est désormais marquée comme s'appliquant aux spaces v1.",
       "components": [
         "docs"
       ]

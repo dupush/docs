@@ -1,0 +1,45 @@
+---
+title: Supprimer une NAT gateway
+sidebar_position: 4
+draft: false
+last_update:
+  date: 2026-12-07
+---
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Supprimer une NAT gateway
+
+Vous pouvez supprimer une [NAT gateway](/fr/docs/network-v2/nat-gateways/concepts/) (passerelle nat) d'un space lorsque vous n'en avez plus besoin.
+
+:::warning
+La suppression d'une NAT gateway est irréversible.
+:::
+
+<Tabs>
+    <TabItem value="API" label="API" default>
+
+## API {#tabhead-api}
+
+La requête `DELETE /network/spaces/{spaceId}/natGateways/{natGatewayId}` permet de supprimer la NAT gateway dont l'identifiant est donné en paramètre de chemin `natGatewayId`.
+
+La suppression est asynchrone : la requête renvoie `202` avec l'état actuel de la NAT gateway et une `statusUrl` à interroger. Les valeurs d'état d'une NAT gateway ne comportent pas d'état de suppression : la réponse montre donc toujours la NAT gateway telle qu'elle était au moment de la requête. Interrogez la requête `GET /network/spaces/{spaceId}/natGateways/{natGatewayId}` jusqu'à ce qu'elle renvoie `404` pour confirmer que la suppression est terminée.
+
+Les routes qui référencent la NAT gateway passeront à l'état `BLACKHOLE`.
+
+### Exemple de réponse
+
+```json
+{
+  "id": "0199a8b4-6c3d-7e5f-9a2b-4c5d6e7f8a9b",
+  "vpcId": "01957f50-2730-71f5-9ea9-d8fc3575443a",
+  "highAvailability": true,
+  "status": "READY",
+  "createdAt": "2026-12-05T11:00:00Z",
+  "updatedAt": "2026-12-05T11:05:30Z",
+  "statusUrl": "/network/spaces/6f1c2b3a-9d4e-4f5a-8b7c-2d3e4f5a6b7c/natGateways/0199a8b4-6c3d-7e5f-9a2b-4c5d6e7f8a9b"
+}
+```
+
+    </TabItem>
+</Tabs>
